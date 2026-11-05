@@ -240,7 +240,7 @@ export default async function CaracterizacionPage() {
         </Panel>
       </div>
 
-      {/* El cruce interactivo se monta aquí (archivo 2 de 3) */}
+      { }
     </div>
   )
 }
