@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import * as XLSX from '@e965/xlsx'
 import { createClient } from '@/lib/supabase/server'
+import { rechazarSiPeticionGrande, rechazarSiArchivoGrande } from '@/lib/limiteArchivo'
 
 export const runtime = 'nodejs'
 
@@ -52,6 +53,9 @@ export async function POST(request: NextRequest) {
   }
 
   let file: File | null = null
+  const peticionGrande = rechazarSiPeticionGrande(request)
+  if (peticionGrande) return peticionGrande
+
   try {
     const form = await request.formData()
     const f = form.get('file')
@@ -62,6 +66,8 @@ export async function POST(request: NextRequest) {
   if (!file) {
     return NextResponse.json({ error: 'No se recibió ningún archivo' }, { status: 400 })
   }
+  const archivoGrande = rechazarSiArchivoGrande(file)
+  if (archivoGrande) return archivoGrande
   const nombreArchivo = file.name.toLowerCase()
   if (!nombreArchivo.endsWith('.xls') && !nombreArchivo.endsWith('.xlsx')) {
     return NextResponse.json({ error: 'El archivo debe ser .xls o .xlsx' }, { status: 400 })
