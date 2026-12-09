@@ -15,11 +15,8 @@
 
 import { useMemo, type ReactNode } from 'react'
 import { AlertTriangle, Users, CalendarClock } from 'lucide-react'
+import { num } from '@/lib/formato'
 
-const num = (v: number | string | null | undefined) => {
-  const n = typeof v === 'number' ? v : v == null ? 0 : Number(v)
-  return Number.isFinite(n) ? n : 0
-}
 
 export type Row = {
   dni: string

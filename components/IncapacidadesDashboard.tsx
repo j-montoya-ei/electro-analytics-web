@@ -19,6 +19,7 @@ import {
   ArrowDownRight,
   Minus,
 } from 'lucide-react'
+import { num, fmtCOP } from '@/lib/formato'
 
 const SIN_DATO = '(sin dato)'
 const TODOS = ''
@@ -26,10 +27,6 @@ const TODOS = ''
 const norm = (v: string | null | undefined): string =>
   v == null || v.trim() === '' ? SIN_DATO : v.trim()
 
-const num = (v: number | string | null | undefined): number => {
-  const n = typeof v === 'number' ? v : v == null ? 0 : Number(v)
-  return Number.isFinite(n) ? n : 0
-}
 
 const fmtCosto = (n: number): string =>
   n >= 1e6
@@ -38,8 +35,6 @@ const fmtCosto = (n: number): string =>
       ? `$${(n / 1e3).toFixed(0)}K`
       : `$${n.toFixed(0)}`
 
-const fmtCOP = (n: number) =>
-  new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n)
 
 const fmtNum = (n: number) => new Intl.NumberFormat('es-CO').format(n)
 

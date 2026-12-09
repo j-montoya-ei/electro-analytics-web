@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import { AlertTriangle, Banknote, Clock3, Medal, Timer, Users } from 'lucide-react'
 import { fmtHorasMin } from '@/lib/formatHoras'
+import { fmtCOP } from '@/lib/formato'
 
 type FilaHorasExtras = {
   dni: string
@@ -16,10 +17,6 @@ type FilaHorasExtras = {
 }
 
 const fmtHoras = fmtHorasMin
-
-function fmtCOP(v: number): string {
-  return '$' + Math.round(v).toLocaleString('es-CO')
-}
 
 export default function HorasExtrasKpis({ data }: { data: FilaHorasExtras[] }) {
   const kpis = useMemo(() => {

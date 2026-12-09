@@ -34,6 +34,7 @@ import {
 } from 'recharts'
 import type { TooltipProps } from 'recharts'
 import { Coins, Wallet, TrendingUp, Landmark, Scale, AlertTriangle } from 'lucide-react'
+import { num, fmtCOP } from '@/lib/formato'
 
 // ── tipos (columnas de las vistas) ──
 export type ConsolidadoRow = {
@@ -65,12 +66,6 @@ export type ConciliacionRow = {
 export type DisputaRow = { entidad: string; en_disputa: number | string; n_incap: number | string }
 
 // ── formato ──
-const num = (v: number | string | null | undefined) => {
-  const n = typeof v === 'number' ? v : v == null ? 0 : Number(v)
-  return Number.isFinite(n) ? n : 0
-}
-const fmtCOP = (n: number) =>
-  new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n)
 const fmtM = (n: number) =>
   Math.abs(n) >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : Math.abs(n) >= 1e3 ? `$${(n / 1e3).toFixed(0)}K` : `$${n.toFixed(0)}`
 const fmtPct = (f: number) => `${(f * 100).toFixed(1)}%`
