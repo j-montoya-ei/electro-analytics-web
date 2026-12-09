@@ -27,7 +27,7 @@ export function createClient() {
       },
       from: () => emptyQuery(),
       rpc: async () => ({ data: [], error: null }),
-    } as any
+    } as unknown as ReturnType<typeof createBrowserClient>
   }
 
   return createBrowserClient(

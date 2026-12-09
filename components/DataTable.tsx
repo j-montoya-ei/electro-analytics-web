@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import {
   Search,
   ArrowUpDown,
@@ -71,9 +71,14 @@ export default function DataTable({
     return rows
   }, [data, query, sortKey, sortDir])
 
-  useEffect(() => {
+  // Al cambiar los datos o el orden se vuelve a la página 1
+  // (ajuste durante el render, como recomienda React, en vez de un efecto)
+  const claveReinicio = [query, sortKey, sortDir]
+  const [claveAnterior, setClaveAnterior] = useState(claveReinicio)
+  if (claveReinicio.some((v, i) => v !== claveAnterior[i])) {
+    setClaveAnterior(claveReinicio)
     setPage(1)
-  }, [query, sortKey, sortDir])
+  }
 
   const toggleSort = (key: string) => {
     if (sortKey === key) {

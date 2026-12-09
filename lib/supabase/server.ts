@@ -36,7 +36,7 @@ export async function createClient() {
       },
       from: () => emptyQuery(),
       rpc: async () => ({ data: [], error: null }),
-    } as any
+    } as unknown as ReturnType<typeof createServerClient>
   }
 
   return createServerClient(
