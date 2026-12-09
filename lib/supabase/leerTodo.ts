@@ -12,17 +12,22 @@
 import type { createClient } from '@/lib/supabase/server'
 
 type Sb = Awaited<ReturnType<typeof createClient>>
+type Consulta = ReturnType<ReturnType<Sb['from']>['select']>
+/** Filtros opcionales que se aplican a cada página (ej. q => q.gte('ano', 2025)) */
+export type Filtro = (q: Consulta) => Consulta
 
 export async function leerTodo<T>(
   supabase: Sb,
   vista: string,
   orden: string[],
   columnas = '*',
+  filtrar?: Filtro,
 ): Promise<{ data: T[]; error: { message: string } | null }> {
   const PAGINA = 1000
   const out: T[] = []
   for (let desde = 0; ; desde += PAGINA) {
     let q = supabase.from(vista).select(columnas)
+    if (filtrar) q = filtrar(q)
     for (const col of orden) q = q.order(col, { ascending: true })
     const { data, error } = await q.range(desde, desde + PAGINA - 1)
     if (error) return { data: out, error }

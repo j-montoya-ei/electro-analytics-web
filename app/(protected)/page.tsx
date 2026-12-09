@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { leerTodo } from '@/lib/supabase/leerTodo'
 import KpiCard from '@/components/KpiCard'
 import CaracterizacionGraficos from '@/components/CaracterizacionGraficos'
 import { Users, Cake, History, Network, MapPin, BriefcaseBusiness } from 'lucide-react'
@@ -58,7 +59,13 @@ function contarPor(rows: Fila[], key: keyof Fila, orden?: string[]): Conteo[] {
 export default async function HomePage() {
   const supabase = await createClient()
 
-  const carac = await supabase.from('vw_caracterizacion').select('*').limit(1000)
+  // leerTodo pagina de a 1000 (Supabase corta en 1000 filas sin avisar).
+  // Se ordena por todas las columnas usadas para que la paginación sea estable.
+  const COLUMNAS: (keyof Fila)[] = [
+    'documento', 'nombre_completo', 'genero', 'edad', 'rango_edad', 'antiguedad_anios', 'rango_antiguedad',
+    'escolaridad', 'estrato', 'tipo_contrato', 'division', 'area', 'sede',
+  ]
+  const carac = await leerTodo<Fila>(supabase, 'vw_caracterizacion', COLUMNAS, COLUMNAS.join(', '))
 
   if (carac.error) {
     return (

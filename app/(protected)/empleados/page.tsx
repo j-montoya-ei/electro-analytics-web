@@ -4,10 +4,14 @@ import DataTable from '@/components/DataTable'
 export default async function EmpleadosPage() {
   const supabase = await createClient()
 
-  const { data: empleados, error } = await supabase
+  // Supabase devuelve como máximo 1000 filas por consulta y corta sin avisar.
+  // Se pide el conteo exacto para mostrar un aviso si la lista queda incompleta.
+  // (Para paginar con leerTodo hace falta saber qué columna identifica a cada empleado.)
+  const { data: empleados, error, count } = await supabase
     .from('empleados')
-    .select('*')
+    .select('*', { count: 'exact' })
     .limit(1000)
+  const incompleto = count != null && empleados != null && count > empleados.length
 
   if (error) {
     return (
@@ -33,6 +37,12 @@ export default async function EmpleadosPage() {
           Consulta y busca la información individual de los colaboradores activos.
         </p>
       </div>
+
+      {incompleto && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Se muestran {empleados?.length} de {count} empleados: la consulta llegó al máximo de filas de Supabase.
+        </div>
+      )}
 
       <DataTable
         data={empleados ?? []}

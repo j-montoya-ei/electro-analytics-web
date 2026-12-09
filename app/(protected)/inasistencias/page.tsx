@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { leerTodo } from '@/lib/supabase/leerTodo'
 import DataTable from '@/components/DataTable'
 import KpiCard from '@/components/KpiCard'
 import LlegadasTardeFiltro from '@/components/LlegadasTardeFiltro'
@@ -37,15 +38,25 @@ export default async function InasistenciasPage({
   const desdeAno = Number(desde.slice(0, 4))
   const hastaAno = Number(hasta.slice(0, 4))
 
-  const { data: filas, error } = await supabase
-    .from('vw_inasistencias')
-    .select('dni, ano, mes, dia, motivo, nombre_completo, cargo, area, turno')
-    .gte('ano', Math.min(desdeAno, hastaAno))
-    .lte('ano', Math.max(desdeAno, hastaAno))
-    .order('ano', { ascending: false })
-    .order('mes', { ascending: false })
-    .order('dia', { ascending: false })
-    .limit(10000)
+  const anoMin = Math.min(desdeAno, hastaAno)
+  const anoMax = Math.max(desdeAno, hastaAno)
+  // Mismo año: se acota también por mes para traer menos filas
+  const mesDesde = Number(desde.slice(5, 7))
+  const mesHasta = Number(hasta.slice(5, 7))
+
+  // leerTodo pagina de a 1000: Supabase corta en 1000 filas sin avisar.
+  // Se ordena por todas las columnas para que la paginación no repita ni salte filas.
+  const { data: filas, error } = await leerTodo<InasistenciaRow>(
+    supabase,
+    'vw_inasistencias',
+    ['ano', 'mes', 'dia', 'dni', 'motivo', 'nombre_completo', 'cargo', 'area', 'turno'],
+    'dni, ano, mes, dia, motivo, nombre_completo, cargo, area, turno',
+    (q) => {
+      q = q.gte('ano', anoMin).lte('ano', anoMax)
+      if (anoMin === anoMax && mesDesde <= mesHasta) q = q.gte('mes', mesDesde).lte('mes', mesHasta)
+      return q
+    },
+  )
 
   if (error) {
     return (
@@ -58,7 +69,8 @@ export default async function InasistenciasPage({
     )
   }
 
-  const rows = ((filas ?? []) as InasistenciaRow[])
+  const rows = [...filas]
+    .reverse() // leerTodo ordena ascendente; se muestran primero las más recientes
     .filter((r) => {
       const fecha = `${r.ano}-${pad(r.mes)}-${pad(r.dia)}`
       return fecha >= desde && fecha <= hasta
