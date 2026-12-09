@@ -18,18 +18,13 @@ import {
   Cell,
 } from 'recharts'
 import type { TooltipProps } from 'recharts'
+import { num, fmtCOP } from '@/lib/formato'
 
 const SIN_DATO = '(sin dato)'
 const norm = (v: string | null | undefined) =>
   v == null || v.trim() === '' ? SIN_DATO : v.trim()
-const num = (v: number | string | null | undefined) => {
-  const n = typeof v === 'number' ? v : v == null ? 0 : Number(v)
-  return Number.isFinite(n) ? n : 0
-}
 const fmtCosto = (n: number) =>
   n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(0)}K` : `$${n.toFixed(0)}`
-const fmtCOP = (n: number) =>
-  new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n)
 const trunc = (s: string, n = 22) => (s.length > n ? s.slice(0, n - 1) + '…' : s)
 
 const AZUL = '#00369C'

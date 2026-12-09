@@ -5,6 +5,7 @@ import { fmtHorasMin } from '@/lib/formatHoras'
 import Paginacion from './tabla/Paginacion'
 import TarjetaFila from './tabla/TarjetaFila'
 import OrdenMovil from './tabla/OrdenMovil'
+import { fmtCOP } from '@/lib/formato'
 
 type Fila = {
   dni: string
@@ -50,7 +51,6 @@ const TIPO: Record<ColKey, 'texto' | 'num'> = {
 }
 
 const fmtH = (h: number) => (Number(h) > 0 ? fmtHorasMin(h) : '—')
-const fmtCOP = (v: number) => '$' + Math.round(v).toLocaleString('es-CO')
 const PAGE_SIZE = 10
 
 const ETIQUETA_COL: Record<ColKey, string> = {

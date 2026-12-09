@@ -6,6 +6,7 @@ import * as XLSX from 'xlsx-js-style'
 import Paginacion from './tabla/Paginacion'
 import TarjetaFila from './tabla/TarjetaFila'
 import OrdenMovil from './tabla/OrdenMovil'
+import { fmtCOP } from '@/lib/formato'
 
 type Fila = {
   trab_id: string
@@ -44,7 +45,6 @@ const ETIQUETA_COL: Record<ColKey, string> = {
   total_minutos: 'minutos totales',
   costo_total: 'costo',
 }
-const fmtCOP = (v: number) => '$' + Math.round(v).toLocaleString('es-CO')
 
 const TIPO: Record<ColKey, 'texto' | 'num'> = {
   nombre_completo: 'texto',

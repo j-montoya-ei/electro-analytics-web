@@ -16,6 +16,7 @@ import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Plus, Loader2, Trash2, CheckCircle2, AlertCircle, Landmark } from 'lucide-react'
+import { num, fmtCOP } from '@/lib/formato'
 
 export type IngresoRow = {
   id: number
@@ -29,12 +30,6 @@ export type IngresoRow = {
 const SIN_ENTIDAD = ''
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 
-const num = (v: number | string | null | undefined) => {
-  const n = typeof v === 'number' ? v : v == null ? 0 : Number(v)
-  return Number.isFinite(n) ? n : 0
-}
-const fmtCOP = (n: number) =>
-  new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n)
 // 'YYYY-MM-01' → 'mar-2026' (sin Date para no correr el mes por zona horaria)
 const fmtMes = (iso: string) => {
   const [y, m] = iso.split('-')
