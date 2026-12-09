@@ -8,6 +8,8 @@ import {
   ArrowUp,
   ArrowDown,
 } from 'lucide-react'
+import Paginacion from './tabla/Paginacion'
+import OrdenMovil from './tabla/OrdenMovil'
 
 type Row = Record<string, unknown>
 
@@ -121,34 +123,13 @@ export default function DataTable({
         </div>
 
         {/* Orden para móvil: en desktop se ordena tocando los encabezados */}
-        <div className="flex items-center gap-2 md:hidden">
-          <label className="text-xs text-gray-500">Ordenar</label>
-          <select
-            value={sortKey ?? ''}
-            onChange={(e) => setSortKey(e.target.value || null)}
-            className="rounded-lg border border-gray-300 py-1.5 pl-2 pr-7 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#00369C]"
-          >
-            <option value="">Sin orden</option>
-            {columns.map((c) => (
-              <option key={c} value={c}>
-                {prettifyHeader(c)}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            onClick={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
-            disabled={!sortKey}
-            aria-label="Cambiar dirección de orden"
-            className="rounded-lg border border-gray-300 p-1.5 text-gray-600 disabled:opacity-40"
-          >
-            {sortDir === 'asc' ? (
-              <ArrowUp className="h-4 w-4" />
-            ) : (
-              <ArrowDown className="h-4 w-4" />
-            )}
-          </button>
-        </div>
+        <OrdenMovil
+          opciones={[{ valor: '', etiqueta: 'Sin orden' }, ...columns.map((c) => ({ valor: c, etiqueta: prettifyHeader(c) }))]}
+          valor={sortKey ?? ''}
+          direccion={sortDir}
+          onCambiarCampo={(k) => setSortKey(k || null)}
+          onCambiarDireccion={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
+        />
       </div>
 
       {filtered.length === 0 ? (
@@ -223,45 +204,14 @@ export default function DataTable({
             ))}
           </div>
 
-          {/* ── Paginación ─────────────────────────────────────── */}
-          <div className="flex flex-col gap-3 border-t border-gray-200 bg-gray-50/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between overflow-x-auto">
-            <p className="text-xs text-gray-500 shrink-0">
-              Mostrando {start + 1}–
-              {Math.min(start + pageSize, filtered.length)} de {filtered.length} registros
-            </p>
-            <div className="flex items-center gap-1 overflow-x-auto pb-1">
-              <button
-                type="button"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={current === 1}
-                className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:border-[#00369C] hover:text-[#00369C] disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Anterior
-              </button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((number) => (
-                <button
-                  key={number}
-                  type="button"
-                  onClick={() => setPage(number)}
-                  className={`min-w-8 rounded-md px-2 py-1.5 text-xs font-semibold transition ${
-                    current === number
-                      ? 'bg-[#00369C] text-white shadow-sm'
-                      : 'border border-gray-200 bg-white text-gray-600 hover:border-[#00369C] hover:text-[#00369C]'
-                  }`}
-                  aria-current={current === number ? 'page' : undefined}
-                >
-                  {number}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={current === totalPages}
-                className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:border-[#00369C] hover:text-[#00369C] disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Siguiente
-              </button>
-            </div>
+          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+            <Paginacion
+              pagina={current}
+              totalPaginas={totalPages}
+              totalRegistros={filtered.length}
+              tamanoPagina={pageSize}
+              onCambiar={setPage}
+            />
           </div>
         </>
       )}
