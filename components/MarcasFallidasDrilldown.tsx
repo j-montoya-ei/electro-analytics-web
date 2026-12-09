@@ -61,24 +61,24 @@ export default function MarcasFallidasDrilldown({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 md:items-center md:p-4"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-xl shadow-xl w-full max-w-3xl max-h-[85vh] flex flex-col"
+        className="flex max-h-[92vh] w-full max-w-3xl flex-col rounded-t-2xl bg-white shadow-xl md:max-h-[85vh] md:rounded-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Encabezado */}
-        <div className="flex items-start justify-between px-6 py-4 border-b border-gray-200">
+        <div className="flex items-start justify-between gap-3 border-b border-gray-200 px-4 py-4 md:px-6">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">{nombre}</h3>
+            <h3 className="text-base font-bold text-gray-900 md:text-lg">{nombre}</h3>
             <p className="text-sm text-gray-500">
               {rut} · {desde} a {hasta}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-700 text-xl leading-none"
+            className="-mr-2 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-xl leading-none text-gray-400 hover:bg-gray-100 hover:text-gray-700"
             aria-label="Cerrar"
           >
             ✕
@@ -86,7 +86,7 @@ export default function MarcasFallidasDrilldown({
         </div>
 
         {/* KPIs del colaborador */}
-        <div className="grid grid-cols-3 gap-3 px-6 py-4 bg-gray-50 border-b border-gray-200">
+        <div className="grid grid-cols-3 gap-3 border-b border-gray-200 bg-gray-50 px-4 py-3 md:px-6 md:py-4">
           <div>
             <p className="text-xs uppercase tracking-wide text-gray-500">Total intentos</p>
             <p className="text-xl font-bold text-gray-900">{total}</p>
@@ -110,7 +110,22 @@ export default function MarcasFallidasDrilldown({
               Sin intentos fallidos en el rango.
             </p>
           ) : (
-            <table className="w-full text-sm">
+            <>
+            <ul className="divide-y divide-gray-100 px-4 md:hidden">
+              {dias.map((d, i) => (
+                <li key={i} className="py-3">
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="font-medium text-gray-900">
+                      {d.fecha} · {d.hora}
+                    </span>
+                    <span className="text-gray-600">{d.sentido}</span>
+                  </div>
+                  <p className="mt-1 text-xs text-gray-600">{d.error}</p>
+                  <p className="mt-0.5 text-xs text-gray-400">Dispositivo {d.id_dispositivo}</p>
+                </li>
+              ))}
+            </ul>
+            <table className="hidden w-full text-sm md:table">
               <thead className="sticky top-0 bg-gray-50 text-gray-600">
                 <tr>
                   <th className="px-6 py-2 text-left font-semibold">Fecha</th>
@@ -132,6 +147,7 @@ export default function MarcasFallidasDrilldown({
                 ))}
               </tbody>
             </table>
+            </>
           )}
         </div>
       </div>

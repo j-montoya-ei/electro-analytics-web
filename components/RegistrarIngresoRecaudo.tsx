@@ -129,18 +129,18 @@ export default function RegistrarIngresoRecaudo({
 
       {abierto && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 md:items-center md:p-4"
           onClick={() => setAbierto(false)}
         >
           <div
-            className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-xl bg-white shadow-xl"
+            className="flex max-h-[92vh] w-full max-w-2xl flex-col rounded-t-2xl bg-white shadow-xl md:max-h-[90vh] md:rounded-xl"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-labelledby="titulo-ingreso"
           >
             {/* Encabezado */}
-            <div className="flex items-start justify-between border-b border-gray-200 px-6 py-4">
+            <div className="flex items-start justify-between border-b border-gray-200 px-4 py-4 md:px-6">
               <div className="flex items-start gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-[#00369C]">
                   <Landmark className="h-5 w-5" />
@@ -165,7 +165,7 @@ export default function RegistrarIngresoRecaudo({
             </div>
 
             {/* Formulario */}
-            <form onSubmit={guardar} className="grid grid-cols-1 gap-4 px-6 py-5 sm:grid-cols-2">
+            <form onSubmit={guardar} className="grid grid-cols-1 gap-4 px-4 py-5 sm:grid-cols-2 md:px-6">
               <label className="flex flex-col gap-1.5">
                 <span className="text-xs font-medium text-gray-600">Mes del ingreso *</span>
                 <input
@@ -244,7 +244,7 @@ export default function RegistrarIngresoRecaudo({
             </form>
 
             {/* Ingresos del mes seleccionado */}
-            <div className="flex items-baseline justify-between border-t border-gray-200 bg-gray-50 px-6 py-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-gray-200 bg-gray-50 px-4 py-3 md:px-6">
               <p className="text-sm font-semibold text-gray-800">
                 Ingresos de {mes ? fmtMes(`${mes}-01`) : '—'}
               </p>
@@ -262,23 +262,28 @@ export default function RegistrarIngresoRecaudo({
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 bg-white text-xs uppercase tracking-wide text-gray-500">
                     <tr className="border-b border-gray-200">
-                      <th className="px-6 py-2 text-left font-semibold">Entidad</th>
+                      <th className="py-2 pl-4 pr-3 text-left font-semibold md:pl-6">Entidad</th>
                       <th className="px-3 py-2 text-right font-semibold">Valor</th>
-                      <th className="px-3 py-2 text-left font-semibold">Observación</th>
-                      <th className="px-6 py-2" />
+                      <th className="hidden px-3 py-2 text-left font-semibold sm:table-cell">Observación</th>
+                      <th className="py-2 pl-2 pr-4 md:pr-6" />
                     </tr>
                   </thead>
                   <tbody>
                     {delMes.map((i) => (
                       <tr key={i.id} className="border-b border-gray-100">
-                        <td className="px-6 py-2 text-gray-800">{i.entidad ?? 'Sin entidad'}</td>
+                        <td className="py-2 pl-4 pr-3 text-gray-800 md:pl-6">
+                          {i.entidad ?? 'Sin entidad'}
+                          {i.observacion && (
+                            <p className="mt-0.5 text-xs text-gray-500 sm:hidden">{i.observacion}</p>
+                          )}
+                        </td>
                         <td className="px-3 py-2 text-right font-medium tabular-nums text-gray-900">
                           {fmtCOP(num(i.valor))}
                         </td>
-                        <td className="max-w-[220px] truncate px-3 py-2 text-gray-500" title={i.observacion ?? ''}>
+                        <td className="hidden max-w-[220px] truncate px-3 py-2 text-gray-500 sm:table-cell" title={i.observacion ?? ''}>
                           {i.observacion ?? '—'}
                         </td>
-                        <td className="px-6 py-2 text-right">
+                        <td className="py-2 pl-2 pr-4 text-right md:pr-6">
                           <button
                             type="button"
                             onClick={() => borrar(i)}

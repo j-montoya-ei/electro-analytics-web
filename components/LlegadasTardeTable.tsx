@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import LlegadasTardeDrilldown from './LlegadasTardeDrilldown'
 import * as XLSX from 'xlsx-js-style'
+import Paginacion from './tabla/Paginacion'
+import TarjetaFila from './tabla/TarjetaFila'
+import OrdenMovil from './tabla/OrdenMovil'
 
 type Fila = {
   trab_id: string
@@ -327,8 +330,16 @@ export default function LlegadasTardeTable({
         </button>
       </div>
 
+      <OrdenMovil
+        opciones={(Object.keys(ETIQUETA_COL) as ColKey[]).map((k) => ({ valor: k, etiqueta: ETIQUETA_COL[k][0].toUpperCase() + ETIQUETA_COL[k].slice(1) }))}
+        valor={sortKey}
+        direccion={sortDir}
+        onCambiarCampo={(k) => k && ordenarPor(k)}
+        onCambiarDireccion={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
+      />
+
       <div className="overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm">
-        <div className="overflow-x-auto">
+        <div className="hidden overflow-x-auto md:block">
           <table className="min-w-[820px] w-full text-sm">
             <thead className="sticky top-0 z-10 text-gray-700 font-semibold">
               <tr className="border-b border-gray-200 bg-gray-50 text-xs">
@@ -394,46 +405,44 @@ export default function LlegadasTardeTable({
             </tbody>
           </table>
         </div>
-        {filas.length > 0 && (
-          <div className="flex flex-col gap-3 border-t border-gray-200 bg-gray-50/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-gray-500">
-              Mostrando {((pagina - 1) * PAGE_SIZE) + 1}–{Math.min(pagina * PAGE_SIZE, filas.length)} de {filas.length} colaboradores
+        {/* Celular: una tarjeta por colaborador */}
+        <div className="space-y-2 bg-gray-50/60 p-3 md:hidden">
+          {filasVisibles.map((f) => (
+            <TarjetaFila
+              key={f.trab_id}
+              titulo={f.nombre_completo}
+              subtitulo={f.area}
+              onClick={() => setSeleccionado(f)}
+              destacado={<span className="text-lg font-bold text-[#00369C]">{f.total_minutos} min</span>}
+              datos={[
+                { etiqueta: 'Mañana', valor: f.minutos_teoricos > 0 ? `${f.minutos_teoricos} min` : '—' },
+                { etiqueta: 'Tarde', valor: f.minutos_tarde_teoricos > 0 ? `${f.minutos_tarde_teoricos} min` : '—' },
+                {
+                  etiqueta: 'Costo',
+                  valor: f.sin_salario ? (
+                    <span className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">sin salario</span>
+                  ) : (
+                    <span className="font-semibold">{fmtCOP(f.costo_total)}</span>
+                  ),
+                },
+              ]}
+            />
+          ))}
+          {filas.length === 0 && (
+            <p className="px-2 py-10 text-center text-sm text-gray-400">
+              No se registran llegadas tarde en el rango de fechas seleccionado.
             </p>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setPagina((p) => Math.max(1, p - 1))}
-                disabled={pagina === 1}
-                className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:border-[#00369C] hover:text-[#00369C] disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Anterior
-              </button>
-              {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((numero) => (
-                <button
-                  key={numero}
-                  type="button"
-                  onClick={() => setPagina(numero)}
-                  className={`min-w-8 rounded-md px-2 py-1.5 text-xs font-semibold transition ${
-                    pagina === numero
-                      ? 'bg-[#00369C] text-white shadow-sm'
-                      : 'border border-gray-200 bg-white text-gray-600 hover:border-[#00369C] hover:text-[#00369C]'
-                  }`}
-                  aria-current={pagina === numero ? 'page' : undefined}
-                >
-                  {numero}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
-                disabled={pagina === totalPaginas}
-                className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:border-[#00369C] hover:text-[#00369C] disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Siguiente
-              </button>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
+
+        <Paginacion
+          pagina={pagina}
+          totalPaginas={totalPaginas}
+          totalRegistros={filas.length}
+          tamanoPagina={PAGE_SIZE}
+          unidad="colaboradores"
+          onCambiar={setPagina}
+        />
       </div>
 
       {seleccionado && (

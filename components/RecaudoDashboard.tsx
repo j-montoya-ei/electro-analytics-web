@@ -18,6 +18,7 @@
 'use client'
 
 import { useMemo, useState, type ReactNode, type ReactElement } from 'react'
+import TarjetaFila from './tabla/TarjetaFila'
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -86,10 +87,11 @@ const anioDe = (iso: string) => iso.slice(0, 4)
 
 // Matriz: columnas fijas (Generación + Causado a la izquierda, Recaudado + % a la derecha).
 // Anchos fijos para que los offsets de sticky cuadren; la sombra separa la zona que se desplaza.
+// En celular solo queda fija Generación: las cuatro fijas juntas ocupan todo el ancho de la pantalla.
 const FIJA_GEN = 'sticky left-0 w-[7.5rem] min-w-[7.5rem] whitespace-nowrap bg-white px-2'
-const FIJA_CAU = 'sticky left-[7.5rem] w-[5rem] min-w-[5rem] whitespace-nowrap bg-white pl-2 pr-3 shadow-[inset_-1px_0_0_#d1d5db]'
-const FIJA_REC = 'sticky right-[3.5rem] w-[5.5rem] min-w-[5.5rem] whitespace-nowrap bg-white pl-3 pr-2 shadow-[inset_1px_0_0_#d1d5db]'
-const FIJA_PCT = 'sticky right-0 w-[3.5rem] min-w-[3.5rem] whitespace-nowrap bg-white px-2'
+const FIJA_CAU = 'md:sticky md:left-[7.5rem] w-[5rem] min-w-[5rem] whitespace-nowrap bg-white pl-2 pr-3 shadow-[inset_-1px_0_0_#d1d5db]'
+const FIJA_REC = 'md:sticky md:right-[3.5rem] w-[5.5rem] min-w-[5.5rem] whitespace-nowrap bg-white pl-3 pr-2 shadow-[inset_1px_0_0_#d1d5db]'
+const FIJA_PCT = 'md:sticky md:right-0 w-[3.5rem] min-w-[3.5rem] whitespace-nowrap bg-white px-2'
 
 const AZUL = '#00369C'
 const VERDE = '#059669'
@@ -402,7 +404,7 @@ export default function RecaudoDashboard({
               </table>
             </div>
           )}
-          <p className="mt-2 text-xs text-gray-400">Pasa el mouse sobre una celda para ver el valor exacto y cuántas incapacidades son.</p>
+          <p className="mt-2 text-xs text-gray-400">Pasa el mouse sobre una celda para ver el valor exacto y cuántas incapacidades son. En celular, desliza la tabla hacia los lados.</p>
         </Panel>
       </Seccion>
 
@@ -487,7 +489,33 @@ function CarteraEntidad({ cartera, disputa }: { cartera: CarteraRow[]; disputa: 
         {filas.length === 0 ? (
           <Vacio texto="Sin cartera en este mes." />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <div className="space-y-2 md:hidden">
+            {filas.map((r) => (
+              <TarjetaFila
+                key={r.entidad}
+                titulo={r.entidad}
+                destacado={<span className="font-bold tabular-nums text-gray-900">{fmtCOP(r.ns)}</span>}
+                datos={[
+                  { etiqueta: 'Saldo anterior', valor: fmtCOP(r.sa) },
+                  { etiqueta: '+ Radicado', valor: fmtCOP(r.rad) },
+                  { etiqueta: '− Abono', valor: <span className="text-emerald-700">{fmtCOP(r.ab)}</span> },
+                  { etiqueta: 'En disputa', valor: <span className="text-amber-700">{r.disp ? fmtCOP(r.disp) : '—'}</span> },
+                ]}
+              />
+            ))}
+            <TarjetaFila
+              titulo="Total"
+              destacado={<span className="font-bold tabular-nums text-gray-900">{fmtCOP(tot.ns)}</span>}
+              datos={[
+                { etiqueta: 'Saldo anterior', valor: fmtCOP(tot.sa) },
+                { etiqueta: '+ Radicado', valor: fmtCOP(tot.rad) },
+                { etiqueta: '− Abono', valor: fmtCOP(tot.ab) },
+                { etiqueta: 'En disputa', valor: fmtCOP(tot.disp) },
+              ]}
+            />
+          </div>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[720px] text-sm">
               <thead>
                 <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
@@ -523,6 +551,7 @@ function CarteraEntidad({ cartera, disputa }: { cartera: CarteraRow[]; disputa: 
               </tfoot>
             </table>
           </div>
+          </>
         )}
       </Panel>
 
@@ -621,7 +650,37 @@ function Conciliacion({ conciliacion }: { conciliacion: ConciliacionRow[] }) {
         {filas.length === 0 ? (
           <Vacio texto="Sin movimientos en este mes." />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <div className="space-y-2 md:hidden">
+            {filas.map((r) => (
+              <TarjetaFila
+                key={r.entidad}
+                titulo={r.entidad}
+                destacado={
+                  <span
+                    className={`font-bold tabular-nums ${
+                      r.dif === 0 ? 'text-gray-400' : r.dif > 0 ? 'text-amber-700' : 'text-red-700'
+                    }`}
+                  >
+                    {r.dif === 0 ? '✓ cuadra' : fmtCOP(r.dif)}
+                  </span>
+                }
+                datos={[
+                  { etiqueta: `Banco${r.nIng > 1 ? ` (${r.nIng})` : ''}`, valor: r.nIng ? fmtCOP(r.banco) : '—' },
+                  { etiqueta: `Base${r.nPag > 0 ? ` (${r.nPag} incap.)` : ''}`, valor: r.nPag ? fmtCOP(r.base) : '—' },
+                ]}
+              />
+            ))}
+            <TarjetaFila
+              titulo="Total"
+              destacado={<span className="font-bold tabular-nums text-gray-900">{fmtCOP(tot.dif)}</span>}
+              datos={[
+                { etiqueta: 'Banco', valor: fmtCOP(tot.banco) },
+                { etiqueta: 'Base', valor: fmtCOP(tot.base) },
+              ]}
+            />
+          </div>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
@@ -663,6 +722,7 @@ function Conciliacion({ conciliacion }: { conciliacion: ConciliacionRow[] }) {
               </tfoot>
             </table>
           </div>
+          </>
         )}
         <p className="mt-2 text-xs text-gray-400">
           Diferencia positiva (ámbar): entró más al banco de lo que la base marca pagado → falta marcar pagos en la base o el

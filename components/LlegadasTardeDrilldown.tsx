@@ -35,6 +35,22 @@ function hhmmDesdeMinutos(total: number): string {
   ).padStart(2, '0')}`
 }
 
+// Si el límite de gracia supera la hora teórica + 7 min de tolerancia, hubo permiso
+function detallePermiso(d: DetalleDia) {
+  const tienePermiso =
+    minutosDesdeMedianoche(d.limite_gracia) > minutosDesdeMedianoche(d.hora_teorica) + 7
+  if (!tienePermiso) return { finPermiso: null, minutosDespuesPermiso: null }
+  const finPermiso = hhmmDesdeMinutos(minutosDesdeMedianoche(d.limite_gracia) - 7)
+  return {
+    finPermiso,
+    minutosDespuesPermiso: minutosDesdeMedianoche(d.hora_real) - minutosDesdeMedianoche(finPermiso),
+  }
+}
+
+const claseMomento = (momento: string) =>
+  'inline-block px-2 py-0.5 rounded text-xs font-medium ' +
+  (momento === 'Mañana' ? 'bg-blue-100 text-[#00369C]' : 'bg-amber-100 text-amber-800')
+
 export default function LlegadasTardeDrilldown({
   trabId,
   nombre,
@@ -95,24 +111,24 @@ export default function LlegadasTardeDrilldown({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 md:items-center md:p-4"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-xl shadow-xl w-full max-w-3xl max-h-[85vh] flex flex-col"
+        className="flex max-h-[92vh] w-full max-w-3xl flex-col rounded-t-2xl bg-white shadow-xl md:max-h-[85vh] md:rounded-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Encabezado */}
-        <div className="flex items-start justify-between px-6 py-4 border-b border-gray-200">
+        <div className="flex items-start justify-between gap-3 border-b border-gray-200 px-4 py-4 md:px-6">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">{nombre}</h3>
+            <h3 className="text-base font-bold text-gray-900 md:text-lg">{nombre}</h3>
             <p className="text-sm text-gray-500">
               {area} · {desde} a {hasta}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-700 text-xl leading-none"
+            className="-mr-2 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-xl leading-none text-gray-400 hover:bg-gray-100 hover:text-gray-700"
             aria-label="Cerrar"
           >
             ✕
@@ -120,7 +136,7 @@ export default function LlegadasTardeDrilldown({
         </div>
 
         {/* KPIs del colaborador */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 px-6 py-4 bg-gray-50 border-b border-gray-200">
+        <div className="grid grid-cols-2 gap-3 border-b border-gray-200 bg-gray-50 px-4 py-3 md:grid-cols-4 md:px-6 md:py-4">
           <div>
             <p className="text-xs uppercase tracking-wide text-gray-500">Días tarde</p>
             <p className="text-xl font-bold text-gray-900">{totalDias}</p>
@@ -149,7 +165,7 @@ export default function LlegadasTardeDrilldown({
         </div>
 
         {/* Tabla de días */}
-        <div className="overflow-y-auto px-6 py-4">
+        <div className="overflow-y-auto px-4 py-4 md:px-6">
           {cargando && (
             <p className="text-sm text-gray-500 py-8 text-center">Cargando detalle…</p>
           )}
@@ -164,7 +180,35 @@ export default function LlegadasTardeDrilldown({
             </p>
           )}
           {!cargando && !error && dias.length > 0 && (
-            <table className="min-w-full text-sm">
+            <ul className="divide-y divide-gray-100 md:hidden">
+              {dias.map((d, i) => {
+                const { finPermiso, minutosDespuesPermiso } = detallePermiso(d)
+                return (
+                  <li key={`${d.fecha}-${d.momento}-${i}`} className="py-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium text-gray-900">{d.fecha}</span>
+                        <span className={claseMomento(d.momento)}>{d.momento}</span>
+                      </div>
+                      <span className="text-sm font-semibold text-gray-900">{d.minutos} min</span>
+                    </div>
+                    <p className="mt-1 text-xs text-gray-600">
+                      Debía {hhmm(d.hora_teorica)} · Marcó <span className="font-medium text-gray-900">{hhmm(d.hora_real)}</span>
+                      {' · '}
+                      {d.minutos_tolerancia} min sobre tolerancia
+                    </p>
+                    {finPermiso && (
+                      <p className="mt-1 text-xs font-medium text-emerald-700">
+                        Permiso hasta {finPermiso} · {minutosDespuesPermiso} min después del permiso
+                      </p>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {!cargando && !error && dias.length > 0 && (
+            <table className="hidden min-w-full text-sm md:table">
               <thead>
                 <tr className="text-left text-gray-500 border-b border-gray-200">
                   <th className="py-2 pr-4 font-semibold">Fecha</th>
@@ -175,31 +219,13 @@ export default function LlegadasTardeDrilldown({
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {dias.map((d, i) => (
-                  (() => {
-                    const tienePermiso =
-                      minutosDesdeMedianoche(d.limite_gracia) >
-                      minutosDesdeMedianoche(d.hora_teorica) + 7
-                    const finPermiso = tienePermiso
-                      ? hhmmDesdeMinutos(minutosDesdeMedianoche(d.limite_gracia) - 7)
-                      : null
-                    const minutosDespuesPermiso = finPermiso
-                      ? minutosDesdeMedianoche(d.hora_real) -
-                        minutosDesdeMedianoche(finPermiso)
-                      : null
-
-                    return (
+                {dias.map((d, i) => {
+                  const { finPermiso, minutosDespuesPermiso } = detallePermiso(d)
+                  return (
                   <tr key={`${d.fecha}-${d.momento}-${i}`} className="hover:bg-gray-50">
                     <td className="py-2 pr-4 text-gray-900">{d.fecha}</td>
                     <td className="py-2 pr-4">
-                      <span
-                        className={
-                          'inline-block px-2 py-0.5 rounded text-xs font-medium ' +
-                          (d.momento === 'Mañana'
-                            ? 'bg-blue-100 text-[#00369C]'
-                            : 'bg-amber-100 text-amber-800')
-                        }
-                      >
+                      <span className={claseMomento(d.momento)}>
                         {d.momento}
                       </span>
                     </td>
@@ -226,9 +252,8 @@ export default function LlegadasTardeDrilldown({
                       )}
                     </td>
                   </tr>
-                    )
-                  })()
-                ))}
+                  )
+                })}
               </tbody>
             </table>
           )}

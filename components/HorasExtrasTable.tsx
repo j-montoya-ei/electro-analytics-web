@@ -2,6 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { fmtHorasMin } from '@/lib/formatHoras'
+import Paginacion from './tabla/Paginacion'
+import TarjetaFila from './tabla/TarjetaFila'
+import OrdenMovil from './tabla/OrdenMovil'
 
 type Fila = {
   dni: string
@@ -49,6 +52,18 @@ const TIPO: Record<ColKey, 'texto' | 'num'> = {
 const fmtH = (h: number) => (Number(h) > 0 ? fmtHorasMin(h) : '—')
 const fmtCOP = (v: number) => '$' + Math.round(v).toLocaleString('es-CO')
 const PAGE_SIZE = 10
+
+const ETIQUETA_COL: Record<ColKey, string> = {
+  nombre_completo: 'Colaborador',
+  proceso: 'Proceso',
+  unidad_negocio: 'Unidad de negocio',
+  he_diurna_ord: 'HE diurna',
+  he_nocturna: 'HE nocturna',
+  he_diurna_domfes: 'HE dom/fes',
+  horas_extra_reales: 'Total HE',
+  costo_total: 'Costo total',
+  meses_supera_48h: 'Meses >48h',
+}
 
 export default function HorasExtrasTable({
   data,
@@ -117,8 +132,16 @@ export default function HorasExtrasTable({
         Clic en un encabezado para ordenar.
       </div>
 
+      <OrdenMovil
+        opciones={(Object.keys(ETIQUETA_COL) as ColKey[]).map((k) => ({ valor: k, etiqueta: ETIQUETA_COL[k] }))}
+        valor={sortKey}
+        direccion={sortDir}
+        onCambiarCampo={(k) => k && ordenarPor(k)}
+        onCambiarDireccion={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
+      />
+
       <div className="overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm">
-        <div className="overflow-x-auto">
+        <div className="hidden overflow-x-auto md:block">
         <table className="min-w-[1040px] w-full text-sm">
           <thead className="sticky top-0 z-10 text-gray-700">
             {/* Súper-grupos */}
@@ -218,20 +241,51 @@ export default function HorasExtrasTable({
           </tbody>
         </table>
         </div>
-        {filas.length > 0 && (
-          <div className="flex flex-col gap-3 border-t border-gray-200 bg-gray-50/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-gray-500">
-              Mostrando {((pagina - 1) * PAGE_SIZE) + 1}–{Math.min(pagina * PAGE_SIZE, filas.length)} de {filas.length} colaboradores
-            </p>
-            <div className="flex items-center gap-1">
-              <button type="button" onClick={() => setPagina((p) => Math.max(1, p - 1))} disabled={pagina === 1} className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:border-[#00369C] hover:text-[#00369C] disabled:cursor-not-allowed disabled:opacity-40">Anterior</button>
-              {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((numero) => (
-                <button key={numero} type="button" onClick={() => setPagina(numero)} aria-current={pagina === numero ? 'page' : undefined} className={`min-w-8 rounded-md px-2 py-1.5 text-xs font-semibold transition ${pagina === numero ? 'bg-[#00369C] text-white shadow-sm' : 'border border-gray-200 bg-white text-gray-600 hover:border-[#00369C] hover:text-[#00369C]'}`}>{numero}</button>
-              ))}
-              <button type="button" onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))} disabled={pagina === totalPaginas} className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:border-[#00369C] hover:text-[#00369C] disabled:cursor-not-allowed disabled:opacity-40">Siguiente</button>
-            </div>
-          </div>
-        )}
+        {/* Celular: una tarjeta por colaborador */}
+        <div className="space-y-2 bg-gray-50/60 p-3 md:hidden">
+          {filasVisibles.map((f) => (
+            <TarjetaFila
+              key={f.dni}
+              titulo={f.nombre_completo ?? 'Sin dato'}
+              subtitulo={`${f.proceso} · ${f.unidad_negocio}`}
+              destacado={<span className="text-lg font-bold text-[#00369C]">{fmtH(f.horas_extra_reales)}</span>}
+              datos={[
+                { etiqueta: 'Diurna', valor: fmtH(f.he_diurna_ord) },
+                { etiqueta: 'Nocturna', valor: fmtH(f.he_nocturna) },
+                { etiqueta: 'Dom/Fes', valor: fmtH(f.he_diurna_domfes) },
+                {
+                  etiqueta: 'Meses >48h',
+                  valor:
+                    f.meses_supera_48h > 0 ? (
+                      <span className="inline-flex rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">{f.meses_supera_48h}</span>
+                    ) : (
+                      '—'
+                    ),
+                },
+                {
+                  etiqueta: 'Costo total',
+                  valor: f.sin_salario ? (
+                    <span className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">sin salario</span>
+                  ) : (
+                    <span className="font-semibold">{fmtCOP(f.costo_total)}</span>
+                  ),
+                },
+              ]}
+            />
+          ))}
+          {filas.length === 0 && (
+            <p className="px-2 py-10 text-center text-sm text-gray-400">Sin horas extra en el rango seleccionado.</p>
+          )}
+        </div>
+
+        <Paginacion
+          pagina={pagina}
+          totalPaginas={totalPaginas}
+          totalRegistros={filas.length}
+          tamanoPagina={PAGE_SIZE}
+          unidad="colaboradores"
+          onCambiar={setPagina}
+        />
       </div>
     </div>
   )
