@@ -20,13 +20,13 @@ export default async function RecaudoPage() {
     leerTodo<CarteraRow>(supabase, 'vw_recaudo_cartera', ['mes', 'entidad']),
     leerTodo<ConciliacionRow>(supabase, 'vw_recaudo_conciliacion', ['mes', 'entidad']),
     leerTodo<DisputaRow>(supabase, 'vw_recaudo_disputa', ['entidad']),
-    supabase
-      .from('recaudo_ingresos')
-      .select('id, mes, entidad, valor, observacion, created_at')
-      .order('mes', { ascending: false })
-      .order('created_at', { ascending: false })
-      .limit(1000),
+    leerTodo<IngresoRow>(supabase, 'recaudo_ingresos', ['id'], 'id, mes, entidad, valor, observacion, created_at'),
   ])
+
+  // Más recientes primero (mes y luego fecha de registro, descendente)
+  const ingresosRecientes = [...ingRes.data].sort(
+    (a, b) => b.mes.localeCompare(a.mes) || b.created_at.localeCompare(a.created_at),
+  )
 
   const error = consRes.error ?? matRes.error ?? carRes.error ?? conRes.error ?? disRes.error ?? ingRes.error
 
@@ -47,7 +47,7 @@ export default async function RecaudoPage() {
             lo único que se registra a mano es el ingreso al banco.
           </p>
         </div>
-        <RegistrarIngresoRecaudo entidades={entidades} ingresos={(ingRes.data ?? []) as IngresoRow[]} />
+        <RegistrarIngresoRecaudo entidades={entidades} ingresos={ingresosRecientes} />
       </div>
 
       {error ? (

@@ -1,13 +1,13 @@
 import { createClient } from '@/lib/supabase/server'
+import { leerTodo } from '@/lib/supabase/leerTodo'
 import DataTable from '@/components/DataTable'
 
 export default async function EmpleadosPage() {
   const supabase = await createClient()
 
-  const { data: empleados, error } = await supabase
-    .from('empleados')
-    .select('*')
-    .limit(1000)
+  // leerTodo pagina de a 1000 (Supabase corta en 1000 filas sin avisar),
+  // ordenando por `documento`, que identifica a cada empleado.
+  const { data: empleados, error } = await leerTodo<Record<string, unknown>>(supabase, 'empleados', ['documento'])
 
   if (error) {
     return (
