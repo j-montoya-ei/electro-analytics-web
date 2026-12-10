@@ -21,7 +21,9 @@ export default function AppShell({
   const [mounted, setMounted] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
+  // Lee la preferencia guardada después de montar, para no romper la hidratación
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage solo existe en el navegador
     setMounted(true)
     const saved = localStorage.getItem('sidebar-mode')
     if (saved === 'expanded' || saved === 'collapsed' || saved === 'hidden') {
@@ -32,10 +34,12 @@ export default function AppShell({
     if (mounted) localStorage.setItem('sidebar-mode', mode)
   }, [mode, mounted])
 
-  // Al navegar se cierra el panel móvil
-  useEffect(() => {
+  // Al navegar se cierra el panel móvil (ajuste durante el render, sin efecto)
+  const [rutaAnterior, setRutaAnterior] = useState(pathname)
+  if (pathname !== rutaAnterior) {
+    setRutaAnterior(pathname)
     setMobileOpen(false)
-  }, [pathname])
+  }
 
   // Panel móvil abierto: Esc lo cierra y la página de fondo no hace scroll
   useEffect(() => {

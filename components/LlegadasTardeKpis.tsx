@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
+import TarjetaIndicador from './TarjetaIndicador'
 import { Clock3, Medal, Timer, Users } from 'lucide-react'
 
 type Fila = {
@@ -93,59 +94,30 @@ export default function LlegadasTardeKpis({ data }: { data: Fila[] }) {
     }
   }, [data])
 
-  const Card = ({
-    label,
-    valor,
-    sub,
-    icon: Icon,
-    tone = 'blue',
-  }: {
-    label: string
-    valor: string
-    sub?: string
-    icon: typeof Users
-    tone?: 'blue' | 'amber' | 'red' | 'slate'
-  }) => (
-    <div className="group rounded-xl border border-gray-200/80 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-500">{label}</p>
-        <div className={`rounded-lg p-2 ${
-          tone === 'amber' ? 'bg-amber-50 text-amber-600' :
-          tone === 'red' ? 'bg-red-50 text-red-600' :
-          tone === 'slate' ? 'bg-slate-100 text-slate-600' :
-          'bg-blue-50 text-[#00369C]'
-        }`}>
-          <Icon className="h-4 w-4" />
-        </div>
-      </div>
-      <p className="mt-3 truncate text-2xl font-bold tracking-tight text-gray-900">{valor}</p>
-      {sub && <p className="mt-1 truncate text-xs text-gray-500">{sub}</p>}
-    </div>
-  )
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-      <Card
+      <TarjetaIndicador
         label="Colaboradores con tardanzas"
         valor={String(kpis.totalColaboradores)}
         icon={Users}
       />
-      <Card
+      <TarjetaIndicador
         label="Minutos acumulados"
         valor={fmtMin(kpis.totalMinutos)}
         sub="Tol + hora reglamentaria · Mañana + tarde"
         icon={Timer}
         tone="amber"
       />
-      <Card label="Días acumulados" valor={String(kpis.totalDias)} sub="Tol + hora reglamentaria · Mañana + tarde" icon={Clock3} />
-      <Card
+      <TarjetaIndicador label="Días acumulados" valor={String(kpis.totalDias)} sub="Tol + hora reglamentaria · Mañana + tarde" icon={Clock3} />
+      <TarjetaIndicador
         label="Mayor incidencia"
         valor={kpis.mayorIncidencia}
         sub={`Mañana ${kpis.diasManana} · ${kpis.pctManana}% | Tarde ${kpis.diasTarde} · ${kpis.pctTarde}%`}
         icon={Clock3}
         tone="amber"
       />
-      <Card
+      <TarjetaIndicador
         label="Top colaborador"
         valor={kpis.topNombre.split(' ').slice(0, 2).join(' ')}
         sub={`${fmtMin(kpis.topMinutos)} superó tolerancia`}

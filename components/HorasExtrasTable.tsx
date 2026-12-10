@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { fmtHorasMin } from '@/lib/formatHoras'
 import Paginacion from './tabla/Paginacion'
 import TarjetaFila from './tabla/TarjetaFila'
@@ -100,13 +100,14 @@ export default function HorasExtrasTable({
   const totalPaginas = Math.max(1, Math.ceil(filas.length / PAGE_SIZE))
   const filasVisibles = filas.slice((pagina - 1) * PAGE_SIZE, pagina * PAGE_SIZE)
 
-  useEffect(() => {
+  // Al cambiar los datos o el orden se vuelve a la página 1
+  // (ajuste durante el render, como recomienda React, en vez de un efecto)
+  const claveReinicio = [data, sortKey, sortDir]
+  const [claveAnterior, setClaveAnterior] = useState(claveReinicio)
+  if (claveReinicio.some((v, i) => v !== claveAnterior[i])) {
+    setClaveAnterior(claveReinicio)
     setPagina(1)
-  }, [data, sortKey, sortDir])
-
-  useEffect(() => {
-    if (pagina > totalPaginas) setPagina(totalPaginas)
-  }, [pagina, totalPaginas])
+  }
 
   const flecha = (key: ColKey) =>
     key === sortKey ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ''

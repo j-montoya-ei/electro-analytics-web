@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import LlegadasTardeDrilldown from './LlegadasTardeDrilldown'
 import * as XLSX from 'xlsx-js-style'
 import Paginacion from './tabla/Paginacion'
@@ -294,13 +294,14 @@ export default function LlegadasTardeTable({
     XLSX.writeFile(libro, `llegadas-tarde-${desde}-${hasta}-pag${pagina}.xlsx`)
   }
 
-  useEffect(() => {
+  // Al cambiar los datos o el orden se vuelve a la página 1
+  // (ajuste durante el render, como recomienda React, en vez de un efecto)
+  const claveReinicio = [data, sortKey, sortDir]
+  const [claveAnterior, setClaveAnterior] = useState(claveReinicio)
+  if (claveReinicio.some((v, i) => v !== claveAnterior[i])) {
+    setClaveAnterior(claveReinicio)
     setPagina(1)
-  }, [data, sortKey, sortDir])
-
-  useEffect(() => {
-    if (pagina > totalPaginas) setPagina(totalPaginas)
-  }, [pagina, totalPaginas])
+  }
 
   const flecha = (key: ColKey) =>
     key === sortKey ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ''
